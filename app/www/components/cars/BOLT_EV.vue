@@ -22,7 +22,7 @@
                     'ATSH7E0', '015B',
                     'ATSH7E4', '22432F', '22432D',
                     '224349', '22434A', '2241A4',
-                    '22436C', '224368', '224369', '224372'
+                    '224424', '224372'
                 ],
                 pollIndex: 0,
                 inStandbyMode: false,
@@ -126,29 +126,19 @@
                     var coolantTemperature = didValue('7EC', '41A4', 1);
                     if (coolantTemperature !== null) parsedData.BATTERY_COOLANT_TEMP = coolantTemperature - 40;
 
-                    // Charger measurements. 436C is a signed 16-bit current
-                    // with a scale of 1/20 A; AC current is scaled by 1/5 A.
-                    var hvCurrentRaw = didValue('7EC', '436C', 2);
-                    var acVoltageRaw = didValue('7EC', '4368', 1);
-                    var acCurrentRaw = didValue('7EC', '4369', 1);
-
-                    if (acVoltageRaw !== null) parsedData.AC_CHARGER_VOLTAGE = acVoltageRaw * 2;
-                    if (acCurrentRaw !== null) parsedData.AC_CHARGER_CURRENT = acCurrentRaw / 5;
-
-                    if (hvCurrentRaw !== null) {
-                        var hvCurrent = (hvCurrentRaw & 0x8000) ? (hvCurrentRaw - 0x10000) / 20 : hvCurrentRaw / 20;
-                        parsedData.DC_CHARGER_CURRENT = parseFloat(hvCurrent.toFixed(2));
+                    // 2018-compatible DC charge-port current (DID 4424).
+                    // OBDb scaling: raw / 128 - 256 amperes.
+                    var dcPortCurrentRaw = didValue('7EC', '4424', 2);
+                    if (dcPortCurrentRaw !== null) {
+                        var dcPortCurrent = dcPortCurrentRaw / 128 - 256;
+                        parsedData.DC_CHARGER_CURRENT = parseFloat(dcPortCurrent.toFixed(2));
 
                         if (parsedData.DC_BATTERY_VOLTAGE !== undefined) {
                             parsedData.DC_BATTERY_POWER = parseFloat(
-                                (parseFloat(parsedData.DC_BATTERY_VOLTAGE) * hvCurrent / 1000).toFixed(2)
+                                (parseFloat(parsedData.DC_BATTERY_VOLTAGE) * dcPortCurrent / 1000).toFixed(2)
                             );
                         }
-                        parsedData.CHARGING = Math.abs(hvCurrent) > 1 ? 1 : 0;
-                    } else if (acCurrentRaw !== null) {
-                        // AC input current can indicate an active charge session,
-                        // but it is not battery-side DC power.
-                        parsedData.CHARGING = (acCurrentRaw / 5) > 0.5 ? 1 : 0;
+                        parsedData.CHARGING = Math.abs(dcPortCurrent) > 1 ? 1 : 0;
                     }
 
                     // Port-door status is the low byte of DID 4372. This is
