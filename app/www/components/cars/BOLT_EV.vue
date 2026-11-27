@@ -146,13 +146,9 @@
                         }
                         parsedData.CHARGING = Math.abs(hvCurrent) > 1 ? 1 : 0;
                     } else if (acCurrentRaw !== null) {
-                        var acCurrent = acCurrentRaw / 5;
-                        if (acVoltageRaw !== null) {
-                            parsedData.DC_BATTERY_POWER = parseFloat(
-                                (acVoltageRaw * 2 * acCurrent / 1000).toFixed(2)
-                            );
-                        }
-                        parsedData.CHARGING = acCurrent > 0.5 ? 1 : 0;
+                        // AC input current can indicate an active charge session,
+                        // but it is not battery-side DC power.
+                        parsedData.CHARGING = (acCurrentRaw / 5) > 0.5 ? 1 : 0;
                     }
 
                     // Port-door status is the low byte of DID 4372. This is
