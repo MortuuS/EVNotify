@@ -113,15 +113,46 @@ jobs:
           PY
           timeout --signal=TERM --kill-after=15s 5m ./node_modules/.bin/rollup -c
 
+      - name: Prepare minimal plugin set for standalone test build
+        working-directory: app
+        run: |
+          python3 - <<'PY'
+          import json
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+
+          # Keep the plugins needed for the OBD/Bluetooth test. The other
+          # legacy plugins require Firebase config, unavailable Git sources,
+          # or engine metadata incompatible with this old Cordova CLI.
+          keep = {
+              'cordova-plugin-whitelist',
+              'cordova-plugin-bluetooth-serial',
+              'cordova-plugin-geolocation',
+          }
+
+          config = Path('config.xml')
+          tree = ET.parse(str(config))
+          root = tree.getroot()
+          for plugin in list(root.findall('plugin')):
+              if plugin.attrib.get('name') not in keep:
+                  root.remove(plugin)
+          tree.write(str(config), encoding='utf-8', xml_declaration=True)
+
+          package = Path('package.json')
+          data = json.loads(package.read_text())
+          cordova = data.get('cordova', {})
+          plugins = cordova.get('plugins', {})
+          cordova['plugins'] = {name: value for name, value in plugins.items() if name in keep}
+          data['cordova'] = cordova
+          package.write_text(json.dumps(data, indent=2) + '\\n')
+          print('Kept only whitelist, Bluetooth Serial and geolocation plugins for this test APK')
+          PY
+
       - name: Install Cordova CLI and Android platform
         working-directory: app
         run: |
           npm install --global cordova@8.1.2
           cordova platform add android@6.3.0
-
-      - name: Remove Firebase push plugin for standalone test build
-        working-directory: app
-        run: cordova plugin rm cordova-plugin-fcm --nosave || true
 
       - name: Build debug APK
         working-directory: app
