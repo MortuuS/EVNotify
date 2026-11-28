@@ -157,6 +157,40 @@ jobs:
           npm install --global cordova@8.1.2
           cordova platform add android@7.1.4
 
+      - name: Remove obsolete Bintray publishing plugin from test platform
+        working-directory: app
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          gradle = Path('platforms/android/CordovaLib/build.gradle')
+          text = gradle.read_text()
+          text = text.replace("        classpath 'com.jfrog.bintray.gradle:gradle-bintray-plugin:1.7.3'\\n", '')
+          text = text.replace("apply plugin: 'com.jfrog.bintray'\\n", '')
+
+          # Bintray is only used to publish CordovaLib, never to build the app.
+          start = text.find('\\nbintray {')
+          if start >= 0:
+              depth = 0
+              end = None
+              for index in range(text.find('{', start), len(text)):
+                  if text[index] == '{':
+                      depth += 1
+                  elif text[index] == '}':
+                      depth -= 1
+                      if depth == 0:
+                          end = index + 1
+                          break
+              if end is None:
+                  raise SystemExit('Could not safely locate the Bintray publishing block')
+              text = text[:start] + '\\n' + text[end:]
+
+          if 'gradle-bintray-plugin' in text or "apply plugin: 'com.jfrog.bintray'" in text or '\\nbintray {' in text:
+              raise SystemExit('Obsolete Bintray configuration remains in CordovaLib')
+          gradle.write_text(text)
+          print('Removed obsolete Bintray publishing-only configuration')
+          PY
+
       - name: Install required test plugins
         working-directory: app
         run: |
