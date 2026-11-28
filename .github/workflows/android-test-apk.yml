@@ -182,7 +182,6 @@ jobs:
 
           # The archived Google Maven SDK repository can contain AGP 2.2.3,
           # which is no longer reliably available from the online Maven endpoint.
-          repo = Path.home() / 'android-sdk' / 'extras' / 'google' / 'm2repository'
           import os
           repo = Path(os.environ['ANDROID_HOME']) / 'extras' / 'google' / 'm2repository'
           artifact = repo / 'com' / 'android' / 'tools' / 'build' / 'gradle' / '2.2.3'
