@@ -133,9 +133,21 @@ jobs:
           config = Path('config.xml')
           tree = ET.parse(str(config))
           root = tree.getroot()
-          for plugin in list(root.findall('plugin')):
-              if plugin.attrib.get('name') not in keep:
+          # config.xml uses a default XML namespace, so ElementTree stores
+          # plugin tags as {namespace}plugin rather than plain "plugin".
+          # Match by local tag name to actually remove unwanted Cordova plugins.
+          for plugin in list(root):
+              local_name = plugin.tag.rsplit('}', 1)[-1]
+              if local_name == 'plugin' and plugin.attrib.get('name') not in keep:
                   root.remove(plugin)
+
+          remaining = {
+              plugin.attrib.get('name')
+              for plugin in root
+              if plugin.tag.rsplit('}', 1)[-1] == 'plugin'
+          }
+          if remaining != keep:
+              raise SystemExit("Unexpected Cordova plugin set after filtering: %r" % sorted(remaining))
 
           # Preserve the default XML namespace; Cordova 8 expects <widget>,
           # not ElementTree's generated <ns0:widget> prefix.
