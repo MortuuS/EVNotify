@@ -30,6 +30,8 @@ jobs:
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
 
       - name: Install Android SDK packages
         run: sdkmanager "platform-tools" "platforms;android-29" "build-tools;29.0.2"
@@ -78,8 +80,8 @@ jobs:
           import re
           p = Path('rollup.config.js')
           s = p.read_text()
-          s = s.replace("import serve from 'rollup-plugin-serve';\n", '')
-          s = re.sub(r"\s*serve\(\{\s*open: true,\s*contentBase: 'www'\s*\}\),?", '', s)
+          s = s.replace("import serve from 'rollup-plugin-serve';\\n", '')
+          s = re.sub(r"\\s*serve\\(\\{\\s*open: true,\\s*contentBase: 'www'\\s*\\}\\),?", '', s)
           p.write_text(s)
           PY
           ./node_modules/.bin/rollup -c
