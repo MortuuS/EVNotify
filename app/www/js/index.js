@@ -18,6 +18,9 @@ Vue.use(VueMaterial.default);
 Vue.use(VueResource);
 Vue.use(VueRouter);
 
+// Ampera-e test build: run locally without EVNotify account or cloud sync.
+window.EVNOTIFY_LOCAL_TEST = true;
+
 // for session
 Vue.http.options.credentials = true;
 
@@ -25,11 +28,11 @@ Vue.http.options.credentials = true;
 var router = new VueRouter({
     routes: [{
             path: '/',
-            component: LoginPage
+            component: DashboardPage
         },
         {
             path: '/register',
-            component: RegistrationPage
+            component: DashboardPage
         },
         {
             path: '/dashboard',
