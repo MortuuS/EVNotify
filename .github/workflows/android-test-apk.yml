@@ -170,6 +170,31 @@ jobs:
         with:
           gradle-version: '4.1'
 
+      - name: Add direct Google Maven mirror for legacy Android plugin
+        working-directory: app
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          # Cordova Android 6.3.0 pins Android Gradle Plugin 2.2.3.
+          # Its legacy maven.google.com endpoint is unreliable for this old artifact;
+          # use Google's direct Maven endpoint in both generated Gradle projects.
+          files = [
+              Path('platforms/android/build.gradle'),
+              Path('platforms/android/CordovaLib/build.gradle'),
+          ]
+          old = 'url "https://maven.google.com"'
+          new = 'url "https://dl.google.com/dl/android/maven2/"'
+          for path in files:
+              if not path.exists():
+                  raise SystemExit("Expected Gradle file missing: " + str(path))
+              content = path.read_text()
+              if old not in content:
+                  raise SystemExit("Expected Google Maven repository not found in " + str(path))
+              path.write_text(content.replace(old, new))
+              print("Updated Google Maven URL in " + str(path))
+          PY
+
       - name: Build debug APK
         working-directory: app
         run: cordova build android --debug
