@@ -146,7 +146,7 @@ jobs:
               if name.startswith(native_prefixes):
                   del dependencies[name]
           data['dependencies'] = dependencies
-          package.write_text(json.dumps(data, indent=2) + '\\n')
+          package.write_text(json.dumps(data, indent=2) + '\n')
           print('Removed native plugins from config.xml and package.json before platform installation')
           PY
 
