@@ -411,6 +411,14 @@
             'autobluetooth': 'setAutoBluetooth',
             'settings.push': 'setPush'
         },
+        watch: {
+            settings: {
+                deep: true,
+                handler(value) {
+                    if (window.EVNOTIFY_LOCAL_TEST && value) storage.setValue('settings', value);
+                }
+            }
+        },
         methods: {
             showCarMessage() {
                 if (!this.settings.car) return this.carMessage = '';
