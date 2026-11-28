@@ -458,6 +458,7 @@
                 var self = this;
 
                 // if push enabled, subscribe, otherwise unsubscribe
+                if (window.EVNOTIFY_LOCAL_TEST) this.push = false;
                 if (window.cordova && window.FCMPlugin) {
                     if (self.push) FCMPlugin.subscribeToTopic(storage.getValue('token'));
                     else FCMPlugin.unsubscribeFromTopic(storage.getValue('token'));
@@ -653,8 +654,8 @@
                 }
                 
                 // plugin handling based on local device settings
-                window.plugins.insomnia[((storage.getValue('keepawake') ? 'keepAwake' : 'allowSleepAgain'))]();
-                cordova.plugins.autoStart[((storage.getValue('autoboot') ? 'enable' : 'disable'))]();
+                if (window.plugins && window.plugins.insomnia) window.plugins.insomnia[((storage.getValue('keepawake') ? 'keepAwake' : 'allowSleepAgain'))]();
+                if (cordova.plugins && cordova.plugins.autoStart) cordova.plugins.autoStart[((storage.getValue('autoboot') ? 'enable' : 'disable'))]();
             },
             debugInfo() {
                 this.$refs.snackbar.setMessage('DEBUG_MODE_' + ((DEBUG) ? 'ENABLED' : 'DISABLED'));
