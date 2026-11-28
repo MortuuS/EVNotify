@@ -108,7 +108,7 @@ jobs:
           if skipping_serve or not removed_import or not removed_serve:
               raise SystemExit("Could not safely remove the Rollup development server plugin")
 
-          p.write_text("\\n".join(output) + "\\n")
+          p.write_text("\n".join(output) + "\n")
           print("Removed rollup-plugin-serve from the CI build configuration")
           PY
           timeout --signal=TERM --kill-after=15s 5m ./node_modules/.bin/rollup -c
