@@ -368,6 +368,7 @@
             },
             pushData(callback) {
                 var self = this;
+                if (window.EVNOTIFY_LOCAL_TEST) { if (typeof callback === 'function') callback(null); return; }
 
                 http.sendRequest('POST', 'soc', {
                     akey: storage.getValue('akey'),
@@ -406,6 +407,7 @@
             },
             pullData() {
                 var self = this;
+                if (window.EVNOTIFY_LOCAL_TEST) return;
 
                 // get soc data
                 http.sendRequest('GET', 'soc', {
@@ -526,6 +528,7 @@
                     }, 1000);
                     // apply the sync interval handler to be able to call directly on start and on each interval
                     self.syncIntervalHandler = () => {
+                        if (window.EVNOTIFY_LOCAL_TEST) return;
                         // check if sync modes has been forced
                         if (self.syncMode === 'download') {
                             // simply retrieve the data
@@ -547,9 +550,11 @@
                         }
                     };
                     // the sync interval
-                    self.syncInterval = setInterval(() => {
-                        self.syncIntervalHandler();
-                    }, 10000);
+                    if (!window.EVNOTIFY_LOCAL_TEST) {
+                        self.syncInterval = setInterval(() => {
+                            self.syncIntervalHandler();
+                        }, 10000);
+                    }
                     // listener for location changes to push location to server
                     if (storage.getValue('locationsync')) {
                         self.locationWatcher = navigator.geolocation.watchPosition((pos) => {
@@ -638,10 +643,12 @@
                     } else self.syncIntervalHandler(); // start sync on beginning
                 } else {
                     // the sync interval
-                    self.syncInterval = setInterval(() => {
+                    if (!window.EVNOTIFY_LOCAL_TEST) {
+                        self.syncInterval = setInterval(() => {
+                            self.pullData();
+                        }, 10000);
                         self.pullData();
-                    }, 10000);
-                    self.pullData();
+                    }
                     self.$refs.snackbar.setMessage(((!self.device) ? 'NO_DEVICE_SELECTED' : 'NO_CAR_SELECTED'), !!self.device, 'warning');
                 }
                 
