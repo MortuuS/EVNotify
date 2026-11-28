@@ -511,6 +511,12 @@
             saveSettings() {
                 var self = this;
 
+                if (window.EVNOTIFY_LOCAL_TEST) {
+                    storage.setValue('settings', self.settings);
+                    self.$refs.snackbar.setMessage('SETTINGS_SAVED', false, 'success');
+                    return;
+                }
+
                 // save and store settings
                 http.sendRequest('PUT', 'settings', {
                     akey: self.akey,
@@ -675,8 +681,8 @@
             // listener for save
             eventBus.$off('settings_save');
             eventBus.$on('settings_save', () => self.saveSettings());
-            // retrieve settings from server to sync latest settings
-            http.sendRequest('GET', 'settings', {
+            // retrieve settings from server only in account-enabled builds
+            if (!window.EVNOTIFY_LOCAL_TEST) http.sendRequest('GET', 'settings', {
                 akey: self.akey,
                 token: self.token
             }, true, (err, res) => {
