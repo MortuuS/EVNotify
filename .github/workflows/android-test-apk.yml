@@ -21,17 +21,25 @@ jobs:
         with:
           node-version: '8.17.0'
 
-      - name: Set up Java
+      # Current Android command-line tools require Java 17.
+      - name: Set up Java for Android SDK tools
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '8'
+          java-version: '17'
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
 
       - name: Install Android SDK packages
         run: sdkmanager "platform-tools" "platforms;android-29" "build-tools;29.0.2"
+
+      # This legacy Cordova Android platform is built with Java 8.
+      - name: Set up Java for Cordova build
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
 
       - name: Install JavaScript dependencies
         working-directory: app
