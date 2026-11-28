@@ -74,14 +74,14 @@
                             <v-list-tile-content>
                             <v-list-tile-title>
                                 <p class="temperature-text" :style="{color: getTemperatureColor(obd2Data.BATTERY_MIN_TEMPERATURE)}">
-                                {{ obd2Data.BATTERY_MIN_TEMPERATURE || 0 }}
+                                {{ obd2Data.BATTERY_MIN_TEMPERATURE == null ? '—' : obd2Data.BATTERY_MIN_TEMPERATURE }}
                                 </p> /
                                 <p class="temperature-text" :style="{color: getTemperatureColor(obd2Data.BATTERY_MAX_TEMPERATURE)}">
-                                {{ obd2Data.BATTERY_MAX_TEMPERATURE || 0 }}
+                                {{ obd2Data.BATTERY_MAX_TEMPERATURE == null ? '—' : obd2Data.BATTERY_MAX_TEMPERATURE }}
                                 </p> /
                                 <p class="temperature-text"
                                 :style="{color: getTemperatureColor(obd2Data.BATTERY_INLET_TEMPERATURE)}">
-                                {{ obd2Data.BATTERY_INLET_TEMPERATURE || 0 }}
+                                {{ obd2Data.BATTERY_INLET_TEMPERATURE == null ? '—' : obd2Data.BATTERY_INLET_TEMPERATURE }}
                                 </p> °C
                             </v-list-tile-title>
                                 <v-list-tile-sub-title>{{ translated.BATTERY_TEMPERATURE_SHORTS }}</v-list-tile-sub-title>
@@ -95,7 +95,7 @@
                                 </v-btn>
                             </v-list-tile-action>
                             <v-list-tile-content>
-                                <v-list-tile-title>{{ obd2Data.DC_BATTERY_VOLTAGE || 0 }} V</v-list-tile-title>
+                                <v-list-tile-title>{{ obd2Data.DC_BATTERY_VOLTAGE == null ? '—' : obd2Data.DC_BATTERY_VOLTAGE }} V</v-list-tile-title>
                                 <v-list-tile-sub-title>{{ translated.DC_BATTERY_VOLTAGE }}</v-list-tile-sub-title>
                             </v-list-tile-content>
                         </v-list-tile>
@@ -106,7 +106,7 @@
                                 </v-btn>
                             </v-list-tile-action>
                             <v-list-tile-content>
-                                <v-list-tile-title>{{ roundTo2Digits(obd2Data.DC_BATTERY_CURRENT) || 0 }} A</v-list-tile-title>
+                                <v-list-tile-title>{{ obd2Data.DC_BATTERY_CURRENT == null ? '—' : roundTo2Digits(obd2Data.DC_BATTERY_CURRENT) }} A</v-list-tile-title>
                                 <v-list-tile-sub-title>{{ translated.DC_BATTERY_CURRENT }}</v-list-tile-sub-title>
                             </v-list-tile-content>
                         </v-list-tile>
@@ -117,7 +117,7 @@
                                 </v-btn>
                             </v-list-tile-action>
                             <v-list-tile-content>
-                                <v-list-tile-title>{{ obd2Data.CUMULATIVE_ENERGY_CHARGED || 0 }} kWh / {{ obd2Data.CUMULATIVE_ENERGY_DISCHARGED || 0 }} kWh</v-list-tile-title>
+                                <v-list-tile-title>{{ obd2Data.CUMULATIVE_ENERGY_CHARGED == null ? '—' : obd2Data.CUMULATIVE_ENERGY_CHARGED }} kWh / {{ obd2Data.CUMULATIVE_ENERGY_DISCHARGED == null ? '—' : obd2Data.CUMULATIVE_ENERGY_DISCHARGED }} kWh</v-list-tile-title>
                                 <v-list-tile-sub-title>{{ translated.CUMULATIVE_ENERGY_CHARGED }} / <br>{{ translated.CUMULATIVE_ENERGY_DISCHARGED }}</v-list-tile-sub-title>
                             </v-list-tile-content>
                         </v-list-tile>
@@ -129,7 +129,7 @@
                                 </v-btn>
                             </v-list-tile-action>
                             <v-list-tile-content>
-                                <v-list-tile-title>{{ obd2Data.SOC_BMS || 0 }} %</v-list-tile-title>
+                                <v-list-tile-title>{{ obd2Data.SOC_BMS == null ? '—' : obd2Data.SOC_BMS }} %</v-list-tile-title>
                                 <v-list-tile-sub-title>{{ translated.SOC_BMS }}</v-list-tile-sub-title>
                             </v-list-tile-content>
                         </v-list-tile>
@@ -140,7 +140,7 @@
                                 </v-btn>
                             </v-list-tile-action>
                             <v-list-tile-content>
-                                <v-list-tile-title>{{ obd2Data.SOH || 0 }} %</v-list-tile-title>
+                                <v-list-tile-title>{{ obd2Data.SOH == null ? '—' : obd2Data.SOH }} %</v-list-tile-title>
                                 <v-list-tile-sub-title>{{ translated.SOH }}</v-list-tile-sub-title>
                             </v-list-tile-content>
                         </v-list-tile>
@@ -151,7 +151,7 @@
                                 </v-btn>
                             </v-list-tile-action>
                             <v-list-tile-content>
-                                <v-list-tile-title>{{ obd2Data.AUX_BATTERY_VOLTAGE || 0 }} V</v-list-tile-title>
+                                <v-list-tile-title>{{ obd2Data.AUX_BATTERY_VOLTAGE == null ? '—' : obd2Data.AUX_BATTERY_VOLTAGE }} V</v-list-tile-title>
                                 <v-list-tile-sub-title>{{ translated.AUX_BATTERY_VOLTAGE }}</v-list-tile-sub-title>
                             </v-list-tile-content>
                         </v-list-tile>

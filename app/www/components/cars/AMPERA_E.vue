@@ -108,7 +108,6 @@
                     var bmsSoc = didValue('7EC', '432F', 1);
                     if (bmsSoc !== null) {
                         parsedData.SOC_BMS = (bmsSoc * 100 / 255).toFixed(2);
-                        if (parsedData.SOC_DISPLAY === undefined) parsedData.SOC_DISPLAY = parsedData.SOC_BMS;
                     }
 
                     var packVoltage = didValue('7EC', '432D', 2);
@@ -118,13 +117,13 @@
                     }
 
                     var maxTemperature = didValue('7EC', '4349', 1);
-                    if (maxTemperature !== null) parsedData.BATTERY_TEMP_MAX = maxTemperature - 40;
+                    if (maxTemperature !== null) parsedData.BATTERY_MAX_TEMPERATURE = maxTemperature - 40;
 
                     var minTemperature = didValue('7EC', '434A', 1);
-                    if (minTemperature !== null) parsedData.BATTERY_TEMP_MIN = minTemperature - 40;
+                    if (minTemperature !== null) parsedData.BATTERY_MIN_TEMPERATURE = minTemperature - 40;
 
                     var coolantTemperature = didValue('7EC', '41A4', 1);
-                    if (coolantTemperature !== null) parsedData.BATTERY_COOLANT_TEMP = coolantTemperature - 40;
+                    if (coolantTemperature !== null) parsedData.BATTERY_INLET_TEMPERATURE = coolantTemperature - 40;
 
                     // 2018-compatible DC charge-port current (DID 4424).
                     // OBDb scaling: raw / 128 - 256 amperes.
@@ -132,6 +131,7 @@
                     if (dcPortCurrentRaw !== null) {
                         var dcPortCurrent = dcPortCurrentRaw / 128 - 256;
                         parsedData.DC_CHARGER_CURRENT = parseFloat(dcPortCurrent.toFixed(2));
+                        parsedData.DC_BATTERY_CURRENT = parsedData.DC_CHARGER_CURRENT;
 
                         if (parsedData.DC_BATTERY_VOLTAGE !== undefined) {
                             parsedData.DC_BATTERY_POWER = parseFloat(
