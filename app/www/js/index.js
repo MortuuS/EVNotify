@@ -113,7 +113,7 @@ document.addEventListener('deviceready', function() {
     // if ios, prevent some features
     if (vm.appPlatform.indexOf('ios') === -1 && vm.appPlatform.indexOf('mac') === -1) {
         // background mode handling
-        cordova.plugins.backgroundMode.on('activate', function() {
+        if (cordova.plugins.backgroundMode) cordova.plugins.backgroundMode.on('activate', function() {
             cordova.plugins.backgroundMode.disableWebViewOptimizations();
         });
         eventBus.$on('backgroundModeChanged', () => {
@@ -125,7 +125,7 @@ document.addEventListener('deviceready', function() {
                 });
             } else cordova.plugins.backgroundMode.disable();
         });
-        eventBus.$emit('backgroundModeChanged');
+        if (cordova.plugins.backgroundMode) eventBus.$emit('backgroundModeChanged');
         // check for new update
         if (typeof LATEST_VERSION === 'string') {
             Vue.http.get('https://api.github.com/repos/EVNotify/EVNotify/releases/latest', {
@@ -153,7 +153,7 @@ document.addEventListener('deviceready', function() {
             });
         } else cordova.plugins.notification.local.clearAll();
     });
-    eventBus.$emit('persistentNotificationChanged');
+    if (cordova.plugins.notification && cordova.plugins.notification.local) eventBus.$emit('persistentNotificationChanged');
 });
 
 eventBus.$on('unauthorized', () => {
@@ -171,7 +171,7 @@ eventBus.$on('internalerror', () => {
 });
 
 // cache station cards on every start
-http.sendRequest('get', 'stationcards', null, true, (err, cards) => {
+if (!window.EVNOTIFY_LOCAL_TEST) http.sendRequest('get', 'stationcards', null, true, (err, cards) => {
     if (!err && cards) {
         vm.stationcards = cards;
         eventBus.$emit('stationcardsCached');
