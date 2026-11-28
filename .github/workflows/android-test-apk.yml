@@ -113,7 +113,7 @@ jobs:
           PY
           timeout --signal=TERM --kill-after=15s 5m ./node_modules/.bin/rollup -c
 
-      - name: Prepare minimal plugin set for standalone test build
+      - name: Remove automatic plugin restoration for standalone test build
         working-directory: app
         run: |
           python3 - <<'PY'
@@ -121,36 +121,15 @@ jobs:
           import xml.etree.ElementTree as ET
           from pathlib import Path
 
-          # Keep the plugins needed for the OBD/Bluetooth test. The other
-          # legacy plugins require Firebase config, unavailable Git sources,
-          # or engine metadata incompatible with this old Cordova CLI.
-          keep = {
-              'cordova-plugin-whitelist',
-              'cordova-plugin-bluetooth-serial',
-              'cordova-plugin-geolocation',
-          }
-
+          # Cordova 8 also discovers plugins from package.json dependencies.
+          # Strip all native plugins before adding the Android platform, then
+          # add only the three plugins needed for this standalone test APK.
           config = Path('config.xml')
           tree = ET.parse(str(config))
           root = tree.getroot()
-          # config.xml uses a default XML namespace, so ElementTree stores
-          # plugin tags as {namespace}plugin rather than plain "plugin".
-          # Match by local tag name to actually remove unwanted Cordova plugins.
           for plugin in list(root):
-              local_name = plugin.tag.rsplit('}', 1)[-1]
-              if local_name == 'plugin' and plugin.attrib.get('name') not in keep:
+              if plugin.tag.rsplit('}', 1)[-1] == 'plugin':
                   root.remove(plugin)
-
-          remaining = {
-              plugin.attrib.get('name')
-              for plugin in root
-              if plugin.tag.rsplit('}', 1)[-1] == 'plugin'
-          }
-          if remaining != keep:
-              raise SystemExit("Unexpected Cordova plugin set after filtering: %r" % sorted(remaining))
-
-          # Preserve the default XML namespace; Cordova 8 expects <widget>,
-          # not ElementTree's generated <ns0:widget> prefix.
           if root.tag.startswith('{'):
               ET.register_namespace('', root.tag[1:].split('}')[0])
           tree.write(str(config), encoding='utf-8', xml_declaration=True)
@@ -158,11 +137,17 @@ jobs:
           package = Path('package.json')
           data = json.loads(package.read_text())
           cordova = data.get('cordova', {})
-          plugins = cordova.get('plugins', {})
-          cordova['plugins'] = {name: value for name, value in plugins.items() if name in keep}
+          cordova['plugins'] = {}
           data['cordova'] = cordova
-          package.write_text(json.dumps(data, indent=2) + '\n')
-          print('Kept only whitelist, Bluetooth Serial and geolocation plugins for this test APK')
+
+          dependencies = data.get('dependencies', {})
+          native_prefixes = ('cordova-plugin-', 'uk.co.workingedge.phonegap.plugin.')
+          for name in list(dependencies):
+              if name.startswith(native_prefixes):
+                  del dependencies[name]
+          data['dependencies'] = dependencies
+          package.write_text(json.dumps(data, indent=2) + '\\n')
+          print('Removed native plugins from config.xml and package.json before platform installation')
           PY
 
       - name: Install Cordova CLI and Android platform
@@ -170,6 +155,13 @@ jobs:
         run: |
           npm install --global cordova@8.1.2
           cordova platform add android@6.3.0
+
+      - name: Install required test plugins
+        working-directory: app
+        run: |
+          cordova plugin add cordova-plugin-whitelist@1.3.3
+          cordova plugin add cordova-plugin-bluetooth-serial@0.4.7
+          cordova plugin add cordova-plugin-geolocation@4.0.1
 
       - name: Build debug APK
         working-directory: app
