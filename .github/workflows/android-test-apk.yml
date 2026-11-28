@@ -136,6 +136,11 @@ jobs:
           for plugin in list(root.findall('plugin')):
               if plugin.attrib.get('name') not in keep:
                   root.remove(plugin)
+
+          # Preserve the default XML namespace; Cordova 8 expects <widget>,
+          # not ElementTree's generated <ns0:widget> prefix.
+          if root.tag.startswith('{'):
+              ET.register_namespace('', root.tag[1:].split('}')[0])
           tree.write(str(config), encoding='utf-8', xml_declaration=True)
 
           package = Path('package.json')
