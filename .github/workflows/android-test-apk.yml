@@ -144,7 +144,7 @@ jobs:
           plugins = cordova.get('plugins', {})
           cordova['plugins'] = {name: value for name, value in plugins.items() if name in keep}
           data['cordova'] = cordova
-          package.write_text(json.dumps(data, indent=2) + '\\n')
+          package.write_text(json.dumps(data, indent=2) + '\n')
           print('Kept only whitelist, Bluetooth Serial and geolocation plugins for this test APK')
           PY
 
