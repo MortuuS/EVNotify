@@ -72,6 +72,11 @@
             eventBus
         },
         methods: {
+            registrationError(stage, err, res) {
+                var status = (err && err.status) ? ' (HTTP ' + err.status + ')' : '';
+                var detail = (!err && res) ? ' (ongeldige serverreactie)' : '';
+                return stage + ' mislukt' + status + detail + '. Probeer later opnieuw.';
+            },
             setDone(id, index) {
                 var self = this,
                     nextPage = () => {
@@ -101,9 +106,9 @@
                                     self[id] = true; // mark the current step as valid
                                     nextPage();
                                     eventBus.$emit('registration_accountCreated');
-                                } else self.secondStepError = translation.translate('UNEXPECTED_ERROR');
+                                } else self.secondStepError = self.registrationError('Account registreren', err, res);
                             });
-                        } else self.secondStepError = translation.translate('UNEXPECTED_ERROR');
+                        } else self.secondStepError = self.registrationError('Accountcode ophalen', err, res);
                     });
                 } else if (id === 'third') {
                     // update the settings
