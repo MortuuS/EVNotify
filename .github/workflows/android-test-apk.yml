@@ -163,6 +163,13 @@ jobs:
           cordova plugin add cordova-plugin-bluetooth-serial@0.4.7
           cordova plugin add cordova-plugin-geolocation@4.0.1
 
+      # Cordova Android 6.3.0 uses the legacy Gradle 4.x toolchain.
+      # Pin it explicitly rather than picking up the runner's Gradle 9.x.
+      - name: Set up legacy Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '4.1'
+
       - name: Build debug APK
         working-directory: app
         run: cordova build android --debug
