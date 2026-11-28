@@ -165,11 +165,11 @@ jobs:
 
           gradle = Path('platforms/android/CordovaLib/build.gradle')
           text = gradle.read_text()
-          text = text.replace("        classpath 'com.jfrog.bintray.gradle:gradle-bintray-plugin:1.7.3'\\n", '')
-          text = text.replace("apply plugin: 'com.jfrog.bintray'\\n", '')
+          text = text.replace("        classpath 'com.jfrog.bintray.gradle:gradle-bintray-plugin:1.7.3'\n", '')
+          text = text.replace("apply plugin: 'com.jfrog.bintray'\n", '')
 
           # Bintray is only used to publish CordovaLib, never to build the app.
-          start = text.find('\\nbintray {')
+          start = text.find('\nbintray {')
           if start >= 0:
               depth = 0
               end = None
@@ -183,9 +183,9 @@ jobs:
                           break
               if end is None:
                   raise SystemExit('Could not safely locate the Bintray publishing block')
-              text = text[:start] + '\\n' + text[end:]
+              text = text[:start] + '\n' + text[end:]
 
-          if 'gradle-bintray-plugin' in text or "apply plugin: 'com.jfrog.bintray'" in text or '\\nbintray {' in text:
+          if 'gradle-bintray-plugin' in text or "apply plugin: 'com.jfrog.bintray'" in text or '\nbintray {' in text:
               raise SystemExit('Obsolete Bintray configuration remains in CordovaLib')
           gradle.write_text(text)
           print('Removed obsolete Bintray publishing-only configuration')
