@@ -34,7 +34,11 @@ jobs:
           packages: platform-tools
 
       - name: Install Android SDK packages
-        run: sdkmanager "platform-tools" "platforms;android-29" "build-tools;29.0.2"
+        run: |
+          sdkmanager "platform-tools" "platforms;android-29" "build-tools;29.0.2"
+          # Cordova 6.3.0 depends on an old Android Gradle Plugin version.
+          # Install the archived Google Maven repository when the SDK still provides it.
+          sdkmanager --include_obsolete "extras;google;m2repository"
 
       # This legacy Cordova Android platform is built with Java 8.
       - name: Set up Java for Cordova build
@@ -176,23 +180,28 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
 
-          # Cordova Android 6.3.0 pins Android Gradle Plugin 2.2.3.
-          # Its legacy maven.google.com endpoint is unreliable for this old artifact;
-          # use Google's direct Maven endpoint in both generated Gradle projects.
+          # The archived Google Maven SDK repository can contain AGP 2.2.3,
+          # which is no longer reliably available from the online Maven endpoint.
+          repo = Path.home() / 'android-sdk' / 'extras' / 'google' / 'm2repository'
+          import os
+          repo = Path(os.environ['ANDROID_HOME']) / 'extras' / 'google' / 'm2repository'
+          artifact = repo / 'com' / 'android' / 'tools' / 'build' / 'gradle' / '2.2.3'
+          if not (artifact / 'gradle-2.2.3.pom').exists():
+              raise SystemExit("Offline Google Maven repository does not contain AGP 2.2.3: " + str(artifact))
           files = [
               Path('platforms/android/build.gradle'),
               Path('platforms/android/CordovaLib/build.gradle'),
           ]
-          old = 'url "https://maven.google.com"'
-          new = 'url "https://dl.google.com/dl/android/maven2/"'
           for path in files:
               if not path.exists():
                   raise SystemExit("Expected Gradle file missing: " + str(path))
               content = path.read_text()
-              if old not in content:
-                  raise SystemExit("Expected Google Maven repository not found in " + str(path))
-              path.write_text(content.replace(old, new))
-              print("Updated Google Maven URL in " + str(path))
+              marker = 'repositories {'
+              if marker not in content:
+                  raise SystemExit("Buildscript repositories block not found in " + str(path))
+              local_repo = 'repositories {\\n        maven { url uri("' + str(repo) + '") }'
+              path.write_text(content.replace(marker, local_repo, 1))
+              print("Added offline Google Maven repository to " + str(path))
           PY
 
       - name: Build debug APK
