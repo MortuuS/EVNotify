@@ -1,0 +1,106 @@
+name: Android test APK
+
+on:
+  push:
+    branches:
+      - feature/ampera-e-bolt-ev-support
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '8.17.0'
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK packages
+        run: sdkmanager "platform-tools" "platforms;android-29" "build-tools;29.0.2"
+
+      - name: Install JavaScript dependencies
+        working-directory: app
+        run: npm install --no-audit --no-fund
+
+      - name: Create local EVNotify client configuration
+        working-directory: app/www
+        run: |
+          cat > client.js <<'EOF'
+          RESTURL = 'https://evnotify.de:8743/',
+          DEBUG = false,
+          VERSION = '2.4.0-ampera-test',
+          SOC_CMD = {
+              IONIQ: '2105',
+              IONIQ_BEV: '2105',
+              IONIQ_HEV: '2101',
+              IONIQ_PHEV: '2101',
+              SOUL_EV: '2105'
+          },
+          ROLLBAR_TOKEN = undefined,
+          BLOCKDATA = '',
+          RAWDATA = '',
+          RUNNING_INTERVAL = false,
+          LAST_SOC = 0,
+          RUNNING_SYNC = false,
+          SYNC_MODE = 'disabled',
+          LAST_CAR_ACTIVITY = 0,
+          NOTIFICATION_SENT = false;
+          EOF
+
+      - name: Bundle application JavaScript
+        working-directory: app
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p = Path('rollup.config.js')
+          s = p.read_text()
+          s = s.replace("import serve from 'rollup-plugin-serve';\\n", '')
+          s = re.sub(r"\\s*serve\\(\\{\\s*open: true,\\s*contentBase: 'www'\\s*\\}\\),?", '', s)
+          p.write_text(s)
+          PY
+          ./node_modules/.bin/rollup -c
+
+      - name: Install Cordova CLI and Android platform
+        working-directory: app
+        run: |
+          npm install --global cordova@8.1.2
+          cordova platform add android@6.3.0
+
+      - name: Remove Firebase push plugin for standalone test build
+        working-directory: app
+        run: cordova plugin rm cordova-plugin-fcm --nosave || true
+
+      - name: Build debug APK
+        working-directory: app
+        run: cordova build android --debug
+
+      - name: Locate APK
+        id: apk
+        run: |
+          APK="$(find app/platforms/android -type f -name '*debug*.apk' | head -n 1)"
+          test -n "$APK"
+          echo "path=$APK" >> "$GITHUB_OUTPUT"
+
+      - name: Upload test APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: EVNotify-Ampera-e-Android-test
+          path: ${{ steps.apk.outputs.path }}
+          if-no-files-found: error
+          retention-days: 14
